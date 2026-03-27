@@ -25,7 +25,7 @@ dnsbl a.b.c.d
 ### Response
 ```json
 {
-  "ip": "194.104.230.104",
+  "ip": "a.b.c.d",
   "checked": "2026-03-27T15:30:26.851816613+03:00",
   "results": [
     {
