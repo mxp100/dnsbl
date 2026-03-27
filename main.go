@@ -71,7 +71,7 @@ func reverseIP(ip string) (string, error) {
 }
 
 // CheckIPInDNSBL проверяет IP в одном DNSBL сервисе
-func checkIPInDNSBL(ctx context.Context, reversedIP, service string) CheckResult {
+func checkIPInDNSBL(ctx context.Context, reversedIP, service, dnsServer string) CheckResult {
 	result := CheckResult{
 		Service: service,
 		Listed:  false,
@@ -87,7 +87,7 @@ func checkIPInDNSBL(ctx context.Context, reversedIP, service string) CheckResult
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	resp, _, err := c.Exchange(ctx, m, "udp", "8.8.8.8:53")
+	resp, _, err := c.Exchange(ctx, m, "udp", dnsServer)
 	if err != nil {
 		result.Error = err.Error()
 		return result
@@ -125,7 +125,7 @@ func checkIPInDNSBL(ctx context.Context, reversedIP, service string) CheckResult
 }
 
 // CheckIP проверяет IP адрес во всех сервисах
-func checkIP(ctx context.Context, ipAddress string) (*IPCheckResult, error) {
+func checkIP(ctx context.Context, ipAddress, dnsServer string) (*IPCheckResult, error) {
 	// Валидация IP
 	if net.ParseIP(ipAddress) == nil {
 		return nil, fmt.Errorf("invalid IP address: %s", ipAddress)
@@ -154,7 +154,7 @@ func checkIP(ctx context.Context, ipAddress string) (*IPCheckResult, error) {
 		wg.Add(1)
 		go func(svc, dnsblHost string) {
 			defer wg.Done()
-			checkResult := checkIPInDNSBL(ctx, reversedIP, dnsblHost)
+			checkResult := checkIPInDNSBL(ctx, reversedIP, dnsblHost, dnsServer)
 			checkResult.Service = svc
 			resultsChan <- checkResult
 		}(service, dnsbl)
@@ -182,12 +182,16 @@ func checkIP(ctx context.Context, ipAddress string) (*IPCheckResult, error) {
 }
 
 func main() {
+	dnsServerFlag := flag.String("dns", "8.8.8.8:53", "DNS server address (default: 8.8.8.8:53)")
 	flag.Parse()
 
 	args := flag.Args()
 	if len(args) < 1 {
-		fmt.Fprintf(os.Stderr, "Usage: %s <IP address>\n", os.Args[0])
-		fmt.Fprintf(os.Stderr, "Example: %s 192.168.1.1\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "Usage: %s [options] <IP address>\n", os.Args[0])
+		fmt.Fprintf(os.Stderr, "Options:\n")
+		fmt.Fprintf(os.Stderr, "  -dns string\n")
+		fmt.Fprintf(os.Stderr, "    \tDNS server address (default \"8.8.8.8:53\")\n")
+		fmt.Fprintf(os.Stderr, "Example: %s -dns 1.1.1.1:53 192.168.1.1\n", os.Args[0])
 		os.Exit(1)
 	}
 
@@ -195,7 +199,7 @@ func main() {
 
 	ctx := context.Background()
 
-	result, err := checkIP(ctx, ipAddress)
+	result, err := checkIP(ctx, ipAddress, *dnsServerFlag)
 	if err != nil {
 		log.Fatalf("Error: %v\n", err)
 	}
