@@ -16,4 +16,52 @@ Grab the latest release for your OS/architecture from the Releases page, extract
 - Windows (x86_64, arm64)
 - FreeBSD and other common GOOS/GOARCH targets
 
-Tip: On Unix-like systems you may need to make the file executable:
+## Examples
+
+### Request
+```bash
+dnsbl a.b.c.d
+```
+### Response
+```json
+{
+  "ip": "194.104.230.104",
+  "checked": "2026-03-27T15:30:26.851816613+03:00",
+  "results": [
+    {
+      "service": "Project Honey Pot",
+      "listed": false
+    },
+    {
+      "service": "SORBS",
+      "listed": false
+    },
+    {
+      "service": "Spamhaus ZEN",
+      "listed": false
+    },
+    {
+      "service": "OpenPhish",
+      "listed": false
+    },
+    {
+      "service": "Spamhaus CSS",
+      "listed": false
+    },
+    {
+      "service": "Spamhaus PBL",
+      "listed": false
+    },
+    {
+      "service": "Barracuda",
+      "listed": false
+    }
+  ],
+  "summary": {
+    "total_checked": 7,
+    "listed": 0,
+    "clean": 7,
+    "errors": 0
+  }
+}
+```
