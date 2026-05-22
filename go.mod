@@ -2,7 +2,7 @@ module dnsbl
 
 go 1.26
 
-require codeberg.org/miekg/dns v0.6.70
+require codeberg.org/miekg/dns v0.6.79
 
 require (
 	golang.org/x/crypto v0.49.0 // indirect
